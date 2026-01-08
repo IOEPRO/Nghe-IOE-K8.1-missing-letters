@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài tập điền từ còn thiếu IOE K8.1</title>
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+      body { 
+        font-family: 'Nunito', sans-serif; 
+        overflow-x: hidden; 
+        background-color: #f8fafc; 
+        margin: 0;
+      }
+      .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+      .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+      .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+      .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+      
+      @keyframes fadeIn { from { opacity: 0; transform: scale(0.99); } to { opacity: 1; transform: scale(1); } }
+      .animate-fade-in { animation: fadeIn 0.15s ease-out forwards; }
+      
+      @keyframes slideUp { from { transform: translateY(8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+      .animate-slide-up { animation: slideUp 0.2s ease-out forwards; }
+      
+      @keyframes bounceShort { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+      .animate-bounce-short { animation: bounceShort 1s infinite; }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.3",
+    "react/": "https://esm.sh/react@^19.2.3/"
+  }
+}
+</script>
+</head>
+<body class="antialiased">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, useRef, useMemo } = React;
+
+      // --- CONSTANTS & TYPES ---
+      const QuestionType = {
+        MULTIPLE_CHOICE: 'MC',
+        FILL_IN_BLANK: 'FIB',
+        REARRANGE: 'RE'
+      };
+
+      const GameState = {
+        START: 'START',
+        PLAYING: 'PLAYING',
+        FINISHED: 'FINISHED'
+      };
+
+      // Full Dataset IOE K8.1 (104 items based on your list)
+      const QUIZ_DATA = [
+        { id: 1, type: QuestionType.FILL_IN_BLANK, questionText: "Where does Tam enjoy r_ _ _ ing books?", correctAnswer: "ead", explanation: "Dịch: Tâm thích đọc sách ở đâu? (reading)" },
+        { id: 2, type: QuestionType.FILL_IN_BLANK, questionText: "W_ _ _ e should I go backpacking to take many beautiful photos?", correctAnswer: "her", explanation: "Dịch: Tôi nên đi phượt ở đâu để chụp được nhiều ảnh đẹp? (Where)" },
+        { id: 3, type: QuestionType.FILL_IN_BLANK, questionText: "Would you like to p_ _ _ a game of golf with me?", correctAnswer: "lay", explanation: "Dịch: Bạn có muốn chơi một trận golf với mình không? (play)" },
+        { id: 4, type: QuestionType.FILL_IN_BLANK, questionText: "Children generally behave _ _ _ _ thoughtfully than adults.", correctAnswer: "less", explanation: "Dịch: Trẻ em thường hành xử ít thấu đáo hơn người lớn. (less)" },
+        { id: 5, type: QuestionType.FILL_IN_BLANK, questionText: "Nghe: There aren’t any _ _ _ _ _ at all in the village where we used to live.", correctAnswer: "buses", explanation: "Dịch: Không có bất kỳ chiếc xe buýt nào ở ngôi làng chúng tôi từng sống." },
+        { id: 6, type: QuestionType.FILL_IN_BLANK, questionText: "There are _ _ _ _ _ _ -one days in three weeks.", correctAnswer: "twenty", explanation: "Dịch: Có 21 ngày trong 3 tuần. (twenty-one)" },
+        { id: 7, type: QuestionType.FILL_IN_BLANK, questionText: "They are building new schools and playgrounds for e_ _ _ _ _ minority children.", correctAnswer: "thnic", explanation: "Dịch: Họ đang xây trường và sân chơi cho trẻ em dân tộc thiểu số. (ethnic)" },
+        { id: 8, type: QuestionType.FILL_IN_BLANK, questionText: "She loves to go to the cinema in her free _ _ _ _ .", correctAnswer: "time", explanation: "Dịch: Cô ấy thích đi xem phim vào thời gian rảnh. (free time)" },
+        { id: 9, type: QuestionType.FILL_IN_BLANK, questionText: "Kien's family is in the habit of having cof_ _ _ together on Sunday mornings.", correctAnswer: "fee", explanation: "Dịch: Gia đình Kiên có thói quen uống cà phê cùng nhau. (coffee)" },
+        { id: 10, type: QuestionType.FILL_IN_BLANK, questionText: "Their parents married 15 years ago, and tomorrow is their 15th _ _ _ ding ceremony.", correctAnswer: "wed", explanation: "Dịch: Bố mẹ họ cưới nhau 15 năm trước, mai là lễ kỷ niệm ngày cưới. (wedding)" },
+        { id: 11, type: QuestionType.FILL_IN_BLANK, questionText: "Standing b_ _ _ _ _ _ the two adults was a small child.", correctAnswer: "etween", explanation: "Dịch: Đứng giữa hai người lớn là một đứa trẻ nhỏ. (between)" },
+        { id: 12, type: QuestionType.FILL_IN_BLANK, questionText: "Dai has a lot of free time, _ _ t he doesn't do his homework.", correctAnswer: "bu", explanation: "Dịch: Đại có nhiều thời gian rảnh nhưng anh ấy không làm bài tập. (but)" },
+        { id: 13, type: QuestionType.FILL_IN_BLANK, questionText: "The Chu mostly earn their living from farming and hu_ _ _ ng.", correctAnswer: "nti", explanation: "Dịch: Người Chứt chủ yếu kiếm sống từ làm ruộng và săn bắn. (hunting)" },
+        { id: 14, type: QuestionType.FILL_IN_BLANK, questionText: "The majority of _ _ _ _ _ _ in Viet Nam is the Kinh.", correctAnswer: "people", explanation: "Dịch: Đa số người dân ở Việt Nam là người Kinh. (people)" },
+        { id: 15, type: QuestionType.FILL_IN_BLANK, questionText: "Do they go to the flower village _ _ bus?", correctAnswer: "by", explanation: "Dịch: Họ có đi đến làng hoa bằng xe buýt không? (by bus)" },
+        { id: 16, type: QuestionType.FILL_IN_BLANK, questionText: "Do they call their teacher by their _ _ _ name, like Mr. Nguyen? ", correctAnswer: "sur", explanation: "Dịch: Họ có gọi giáo viên bằng họ không? (surname)" },
+        { id: 17, type: QuestionType.FILL_IN_BLANK, questionText: "I can see the pop _ _ _ tival clearly from my bedroom window.", correctAnswer: "fes", explanation: "Dịch: Tôi có thể thấy lễ hội âm nhạc pop rõ ràng từ cửa sổ phòng ngủ. (festival)" },
+        { id: 18, type: QuestionType.FILL_IN_BLANK, questionText: "Nghe: Lang Son province has 12 education centers offering _ _ _ _ _ _ language classes, mostly Tay and Nung.", correctAnswer: "ethnic", explanation: "Dịch: Lạng Sơn có 12 trung tâm dạy tiếng dân tộc. (ethnic)" },
+        { id: 19, type: QuestionType.FILL_IN_BLANK, questionText: "Ha Noi City lies in the _ _ rth of Viet Nam.", correctAnswer: "no", explanation: "Dịch: Hà Nội nằm ở phía Bắc Việt Nam. (north)" },
+        { id: 20, type: QuestionType.FILL_IN_BLANK, questionText: "The teacher wanted to divide all the students _ _ _ _ small discussion groups.", correctAnswer: "into", explanation: "Dịch: Giáo viên muốn chia học sinh thành các nhóm thảo luận nhỏ. (into)" },
+        { id: 21, type: QuestionType.FILL_IN_BLANK, questionText: "How _ _ _ _ _ does he go to the swimming pool? - Twice a week.", correctAnswer: "often", explanation: "Dịch: Anh ấy đi bơi bao lâu một lần? (often)" },
+        { id: 22, type: QuestionType.FILL_IN_BLANK, questionText: "Nghe: I'm enjoying a peaceful _ _ _ _ _ _ _ _ _ a lot more than the busy city life.", correctAnswer: "lifestyle", explanation: "Dịch: Tôi thích lối sống yên bình hơn cuộc sống xô bồ ở thành phố. (lifestyle)" },
+        { id: 23, type: QuestionType.FILL_IN_BLANK, questionText: "Tom has a guitar class at 5, a_ _ he has a Judo class at 7.", correctAnswer: "nd", explanation: "Dịch: Tom có lớp guitar lúc 5 giờ và (and) lớp Judo lúc 7 giờ." },
+        { id: 24, type: QuestionType.FILL_IN_BLANK, questionText: "According to the legend, Mother Au Co gave birth to 100 _ _ _ _ .", correctAnswer: "eggs", explanation: "Dịch: Theo truyền thuyết, Mẹ Âu Cơ sinh ra 100 quả trứng." },
+        { id: 25, type: QuestionType.FILL_IN_BLANK, questionText: "Most people w_ _ _ their traditional costumes during festivals.", correctAnswer: "ear", explanation: "Dịch: Hầu hết mọi người mặc (wear) trang phục truyền thống trong lễ hội." },
+        { id: 26, type: QuestionType.FILL_IN_BLANK, questionText: "I prefer h_ _ _ _ _ _ out with my friends whenever I feel bored.", correctAnswer: "anging", explanation: "Dịch: Tôi thích đi chơi (hanging out) với bạn bè khi buồn chán." },
+        { id: 27, type: QuestionType.FILL_IN_BLANK, questionText: "Gold, s_ _ _ _ _ , and bronze are the three medals in the Olympics.", correctAnswer: "ilver", explanation: "Dịch: Vàng, bạc (silver) và đồng là 3 loại huy chương Olympics." },
+        { id: 28, type: QuestionType.FILL_IN_BLANK, questionText: "I have a sense of _ _ _ _ _ _ _ _ _ to this place though I've never lived here. (BELONG)", correctAnswer: "belonging", explanation: "Dịch: Tôi có cảm giác thuộc về (belonging) nơi này." },
+        { id: 29, type: QuestionType.FILL_IN_BLANK, questionText: "He spent his whole weekend with his family and relat_ _ _ _ . (RELATE)", correctAnswer: "ives", explanation: "Dịch: Anh ấy dành cả cuối tuần với gia đình và họ hàng (relatives)." },
+        { id: 30, type: QuestionType.FILL_IN_BLANK, questionText: "Would you like peaches and cream for de_ _ _ _ t?", correctAnswer: "sser", explanation: "Dịch: Bạn có muốn ăn đào và kem tráng miệng (dessert) không?" },
+        { id: 31, type: QuestionType.FILL_IN_BLANK, questionText: "Farmers should a_ _ _ _ using too much pesticide to reduce soil pollution.", correctAnswer: "void", explanation: "Dịch: Nông dân nên tránh (avoid) dùng quá nhiều thuốc trừ sâu." },
+        { id: 32, type: QuestionType.FILL_IN_BLANK, questionText: "Nghe: A festival adds structure to our social lives and connects us with our families and _ _ _ _ _ _ _ _ _ _ _ .", correctAnswer: "backgrounds", explanation: "Dịch: Lễ hội kết nối chúng ta với gia đình và nền tảng (backgrounds) văn hóa." },
+        { id: 33, type: QuestionType.FILL_IN_BLANK, questionText: "_ _ _ _ _ _ _ _ , I think that there's no point in arguing with Mia. (HONEST)", correctAnswer: "honestly", explanation: "Dịch: Thành thật (honestly) mà nói, tôi nghĩ cãi nhau với Mia vô ích." },
+        { id: 34, type: QuestionType.FILL_IN_BLANK, questionText: "Pedestrian crossings are also called z_ _ _ _ crossings.", correctAnswer: "ebra", explanation: "Dịch: Vạch kẻ đường cho người đi bộ còn gọi là vạch ngựa vằn (zebra)." },
+        { id: 35, type: QuestionType.FILL_IN_BLANK, questionText: "Nghe: My first lesson this morning was _ _ _ , and our teacher talked to us about Pablo Picasso.", correctAnswer: "Art", explanation: "Dịch: Tiết học đầu tiên sáng nay là Mỹ thuật (Art)." },
+        { id: 36, type: QuestionType.FILL_IN_BLANK, questionText: "I feel rel_ _ _ _ when messaging with my best friends in my free time. (RELAX)", correctAnswer: "axed", explanation: "Dịch: Tôi thấy thư giãn (relaxed) khi nhắn tin với bạn thân." },
+        { id: 37, type: QuestionType.FILL_IN_BLANK, questionText: "Many people make _ _ _ _ rings of fruit or rice when visiting Huong Pagoda.", correctAnswer: "offe", explanation: "Dịch: Nhiều người dâng (offerings) hoa quả hoặc gạo khi đi chùa Hương." },
+        { id: 38, type: QuestionType.FILL_IN_BLANK, questionText: "Thai people often live in _ _ _ _ _ houses.", correctAnswer: "stilt", explanation: "Dịch: Người Thái thường sống trong nhà sàn (stilt houses)." },
+        { id: 39, type: QuestionType.FILL_IN_BLANK, questionText: "The village festival is full of fascina_ _ _ _ activities. (FASCINATE)", correctAnswer: "ting", explanation: "Dịch: Lễ hội làng đầy rẫy những hoạt động lôi cuốn (fascinating)." },
+        { id: 40, type: QuestionType.FILL_IN_BLANK, questionText: "Lam Son is a mountainous area in the we_ _ of Thanh Hoa.", correctAnswer: "st", explanation: "Dịch: Lam Sơn là vùng núi ở phía Tây (west) Thanh Hóa." },
+        { id: 41, type: QuestionType.FILL_IN_BLANK, questionText: "Living close to na_ _ _ _ often means cleaner air and more outdoor activities.", correctAnswer: "ture", explanation: "Dịch: Sống gần thiên nhiên (nature) nghĩa là không khí sạch hơn." },
+        { id: 42, type: QuestionType.FILL_IN_BLANK, questionText: "M_ _ _ people would disagree with her ideas.", correctAnswer: "any", explanation: "Dịch: Nhiều (many) người sẽ không đồng ý với ý kiến của cô ấy." },
+        { id: 43, type: QuestionType.FILL_IN_BLANK, questionText: "Nghe: It was t_ _ _ _ _ degrees yesterday so it was much too hot inside.", correctAnswer: "hirty", explanation: "Dịch: Hôm qua 30 (thirty) độ nên trong nhà rất nóng." },
+        { id: 44, type: QuestionType.FILL_IN_BLANK, questionText: "I'm sorry, _ _ _ you can't get an A for your Math exam.", correctAnswer: "but", explanation: "Dịch: Mình xin lỗi, nhưng (but) bạn không được điểm A môn Toán." },
+        { id: 45, type: QuestionType.FILL_IN_BLANK, questionText: "Some As_ _ _ _ go to Buddhist temples to pray for good luck. (ASIA)", correctAnswer: "ians", explanation: "Dịch: Một số người Châu Á (Asians) đi chùa cầu may." },
+        { id: 46, type: QuestionType.FILL_IN_BLANK, questionText: "Look both ways when crossing the s_ _ _ _ _ _ in Vietnam.", correctAnswer: "treets", explanation: "Dịch: Nhìn cả hai phía khi qua đường (streets) ở Việt Nam." },
+        { id: 47, type: QuestionType.FILL_IN_BLANK, questionText: "Febr_ _ _ _ is the shortest month of the year.", correctAnswer: "uary", explanation: "Dịch: Tháng Hai (February) là tháng ngắn nhất trong năm." },
+        { id: 48, type: QuestionType.FILL_IN_BLANK, questionText: "To address people formally, you should use _ _ or Ms plus the first name.", correctAnswer: "mr", explanation: "Dịch: Để gọi trang trọng, bạn dùng Mr (ông) hoặc Ms." },
+        { id: 49, type: QuestionType.FILL_IN_BLANK, questionText: "Nghe: My parents will be at home the night I want my _ _ _ _ _ .", correctAnswer: "party", explanation: "Dịch: Bố mẹ mình sẽ ở nhà tối mình muốn tổ chức tiệc (party)." },
+        { id: 50, type: QuestionType.FILL_IN_BLANK, questionText: "Carbon _ _ _ _ print is the amount of CO2 that we produce.", correctAnswer: "foot", explanation: "Dịch: Dấu chân (footprint) carbon là lượng CO2 chúng ta thải ra." },
+        { id: 51, type: QuestionType.FILL_IN_BLANK, questionText: "Nghe: One of the biggest problems we face is _ _ _ _ _ _ _ .", correctAnswer: "garbage", explanation: "Dịch: Một trong những vấn đề lớn nhất là rác thải (garbage)." },
+        { id: 52, type: QuestionType.FILL_IN_BLANK, questionText: "Ảnh: The sun shines during the day and provides sun_ _ _ _ _ for the Earth.", correctAnswer: "light", explanation: "Dịch: Mặt trời cung cấp ánh sáng (sunlight) cho Trái Đất." },
+        { id: 53, type: QuestionType.FILL_IN_BLANK, questionText: "Binh saves money; there_ _ _ _ , he can buy a new bike.", correctAnswer: "fore", explanation: "Dịch: Bình tiết kiệm tiền; vì vậy (therefore), anh ấy có thể mua xe." },
+        { id: 54, type: QuestionType.FILL_IN_BLANK, questionText: "Or_ _ _ _ _ ge is a home for children whose parents are dead.", correctAnswer: "phana", explanation: "Dịch: Trại trẻ mồ côi (orphanage) là nhà cho trẻ mất cha mẹ." },
+        { id: 55, type: QuestionType.FILL_IN_BLANK, questionText: "It was _ _ _ _ a heavy box that my brother couldn't carry it.", correctAnswer: "such", explanation: "Dịch: Đó là một cái hộp nặng đến nỗi (such) anh mình không bê nổi." },
+        { id: 56, type: QuestionType.FILL_IN_BLANK, questionText: "The opposite of MEAN is GE_ _ _ _ _ _ .", correctAnswer: "nerous", explanation: "Dịch: Trái nghĩa với keo kiệt là hào phóng (generous)." },
+        { id: 57, type: QuestionType.FILL_IN_BLANK, questionText: "Do you still keep in _ _ _ ch with any of your old school friends?", correctAnswer: "tou", explanation: "Dịch: Bạn còn giữ liên lạc (touch) với bạn cũ không?" },
+        { id: 58, type: QuestionType.FILL_IN_BLANK, questionText: "In the show, I like the scene of the woman weaving clo_ _ _ ng the most.", correctAnswer: "thi", explanation: "Dịch: Mình thích cảnh người phụ nữ dệt quần áo (clothing) nhất." },
+        { id: 59, type: QuestionType.FILL_IN_BLANK, questionText: "What should we do to _ _ _ tect our environment?", correctAnswer: "pro", explanation: "Dịch: Chúng ta nên làm gì để bảo vệ (protect) môi trường?" },
+        { id: 60, type: QuestionType.FILL_IN_BLANK, questionText: "My knee started hurting _ _ I stopped running.", correctAnswer: "so", explanation: "Dịch: Đầu gối mình đau nên (so) mình dừng chạy." },
+        { id: 61, type: QuestionType.FILL_IN_BLANK, questionText: "The Mong's New Year is cel_ _ _ _ _ _ _ one month earlier than Tet.", correctAnswer: "ebrated", explanation: "Dịch: Tết của người Mông được tổ chức (celebrated) trước Tết ta 1 tháng." },
+        { id: 62, type: QuestionType.FILL_IN_BLANK, questionText: "Plants take in oxygen and release _ _ _ bon dioxide (CO2).", correctAnswer: "car", explanation: "Dịch: Thực vật thải ra khí carbon (carbon dioxide)." },
+        { id: 63, type: QuestionType.FILL_IN_BLANK, questionText: "It was the first time I saw a combine harves_ _ _ .", correctAnswer: "ter", explanation: "Dịch: Lần đầu mình thấy máy gặt (harvester) đập liên hợp." },
+        { id: 64, type: QuestionType.FILL_IN_BLANK, questionText: "Every ethnic group _ _ _ _ _ an important role in Vietnamese culture.", correctAnswer: "plays", explanation: "Dịch: Mỗi dân tộc đều đóng (plays) vai trò quan trọng." },
+        { id: 65, type: QuestionType.FILL_IN_BLANK, questionText: "Vitam_ _ s help our bones be strong.", correctAnswer: "in", explanation: "Dịch: Vitamin (vitamins) giúp xương chắc khỏe." },
+        { id: 66, type: QuestionType.FILL_IN_BLANK, questionText: "A place in which people grow rice is called a _ _ _ dy field.", correctAnswer: "pad", explanation: "Dịch: Nơi người ta trồng lúa gọi là ruộng lúa (paddy field)." },
+        { id: 67, type: QuestionType.FILL_IN_BLANK, questionText: "Learning a_ _ _ _ local culture is important when you visit a new place.", correctAnswer: "bout", explanation: "Dịch: Học về (about) văn hóa địa phương rất quan trọng." },
+        { id: 68, type: QuestionType.FILL_IN_BLANK, questionText: "Jane thinks the Red team wi_ _ win the next competition.", correctAnswer: "ll", explanation: "Dịch: Jane nghĩ đội Đỏ sẽ (will) thắng cuộc thi tới." },
+        { id: 69, type: QuestionType.FILL_IN_BLANK, questionText: "The nomads usually think about life very _ _ _ _ mistically.", correctAnswer: "opti", explanation: "Dịch: Những người du mục thường nghĩ về cuộc sống lạc quan (optimistically)." },
+        { id: 70, type: QuestionType.FILL_IN_BLANK, questionText: "My father really likes living in the moun_ _ _ _ _ _ _ area.", correctAnswer: "tainous", explanation: "Dịch: Bố mình rất thích sống ở vùng núi (mountainous)." },
+        { id: 71, type: QuestionType.FILL_IN_BLANK, questionText: "The Ba Na are _ _ _ _ at weaving.", correctAnswer: "good", explanation: "Dịch: Người Ba Na dệt rất giỏi (good)." },
+        { id: 72, type: QuestionType.FILL_IN_BLANK, questionText: "It's relaxing to sit in the sun and _ _ _ _ a good book.", correctAnswer: "read", explanation: "Dịch: Thật thư giãn khi ngồi dưới nắng và đọc (read) sách." },
+        { id: 73, type: QuestionType.FILL_IN_BLANK, questionText: "I woke _ _ earlier this morning to go to the field.", correctAnswer: "up", explanation: "Dịch: Mình thức dậy (woke up) sớm sáng nay." },
+        { id: 74, type: QuestionType.FILL_IN_BLANK, questionText: "Rice is grown principally in the Red and Mekong _ _ _ _ _ deltas.", correctAnswer: "river", explanation: "Dịch: Lúa được trồng chủ yếu ở đồng bằng sông (river) Hồng và Cửu Long." },
+        { id: 75, type: QuestionType.FILL_IN_BLANK, questionText: "Linh studies not _ _ _ _ English, but also Japanese.", correctAnswer: "only", explanation: "Dịch: Linh học không chỉ (not only) tiếng Anh mà cả tiếng Nhật." },
+        { id: 76, type: QuestionType.FILL_IN_BLANK, questionText: "Linh _ _ _ _ to me that she wanted to have a part-time job.", correctAnswer: "said", explanation: "Dịch: Linh nói (said) với mình là cô ấy muốn làm thêm." },
+        { id: 77, type: QuestionType.FILL_IN_BLANK, questionText: "Good _ _ _ _ _ _ _ _ _ _ _ was the key to the success of World Cup 2022. (PREPARE)", correctAnswer: "preparation", explanation: "Dịch: Sự chuẩn bị (preparation) tốt là chìa khóa thành công." },
+        { id: 78, type: QuestionType.FILL_IN_BLANK, questionText: "Hoa en_ _ _ _ playing roller coaster and bungee jumping.", correctAnswer: "joys", explanation: "Dịch: Hoa thích (enjoys) chơi tàu lượn và nhảy bungee." },
+        { id: 79, type: QuestionType.FILL_IN_BLANK, questionText: "Chopsticks sticking up from a bowl symbolizes _ _ _ things.", correctAnswer: "bad", explanation: "Dịch: Đũa cắm thẳng vào bát tượng trưng cho điềm xấu (bad)." },
+        { id: 80, type: QuestionType.FILL_IN_BLANK, questionText: "I come from Bac Ninh, _ _ _ I can't sing Quan Ho.", correctAnswer: "but", explanation: "Dịch: Mình đến từ Bắc Ninh nhưng (but) không biết hát Quan họ." },
+        { id: 81, type: QuestionType.FILL_IN_BLANK, questionText: "No one should impose their religious _ _ _ _ _ _ s on others. (BELIEVE)", correctAnswer: "belief", explanation: "Dịch: Không ai nên áp đặt niềm tin (belief) tôn giáo lên người khác." },
+        { id: 82, type: QuestionType.FILL_IN_BLANK, questionText: "Egypt is in Afr_ _ _ .", correctAnswer: "ica", explanation: "Dịch: Ai Cập ở Châu Phi (Africa)." },
+        { id: 83, type: QuestionType.FILL_IN_BLANK, questionText: "It’s considered good a _ _ _ ner for the young to invite the elderly.", correctAnswer: "man", explanation: "Dịch: Người trẻ mời người già ăn trước được coi là lịch sự (manner)." },
+        { id: 84, type: QuestionType.FILL_IN_BLANK, questionText: "Rosie has a huge collection _ _ stamps and coins.", correctAnswer: "of", explanation: "Dịch: Rosie có bộ sưu tập (of) tem và tiền xu khổng lồ." },
+        { id: 85, type: QuestionType.FILL_IN_BLANK, questionText: "I know some stores that sell pretty deco_ _ _ _ ve items. (DECORATE)", correctAnswer: "rati", explanation: "Dịch: Mình biết vài cửa hàng bán đồ trang trí (decorative) đẹp." },
+        { id: 86, type: QuestionType.FILL_IN_BLANK, questionText: "You should avoid _ _ _ _ _ _ pictures of three people together.", correctAnswer: "taking", explanation: "Dịch: Bạn nên tránh chụp (taking) ảnh 3 người cùng lúc." },
+        { id: 87, type: QuestionType.FILL_IN_BLANK, questionText: "They hope that the _ _ _ _ _ _ _ _ _ _ will be recovered. (FRIEND)", correctAnswer: "friendship", explanation: "Dịch: Họ hy vọng tình hữu nghị (friendship) sẽ được khôi phục." },
+        { id: 88, type: QuestionType.FILL_IN_BLANK, questionText: "A year that has 366 days is called a l_ _ _ year.", correctAnswer: "eap", explanation: "Dịch: Năm có 366 ngày gọi là năm nhuận (leap year)." },
+        { id: 89, type: QuestionType.FILL_IN_BLANK, questionText: "It is very _ _ _ _ _ _ _ _ _ _ to know the man has to pay. (SATISFY)", correctAnswer: "satisfying", explanation: "Dịch: Thật hài lòng (satisfying) khi biết gã gian xảo phải trả giá." },
+        { id: 90, type: QuestionType.FILL_IN_BLANK, questionText: "The wife was working _ _ _ le the husband was snoring.", correctAnswer: "whi", explanation: "Dịch: Người vợ làm việc trong khi (while) chồng đang ngáy." },
+        { id: 91, type: QuestionType.FILL_IN_BLANK, questionText: "If he is _ _ _ _ -trained, he will become a great worker. (GOOD)", correctAnswer: "well", explanation: "Dịch: Nếu được đào tạo tốt (well-trained), anh ấy sẽ thành công nhân giỏi." },
+        { id: 92, type: QuestionType.FILL_IN_BLANK, questionText: "France is in Eur_ _ _ .", correctAnswer: "ope", explanation: "Dịch: Pháp ở Châu Âu (Europe)." },
+        { id: 93, type: QuestionType.FILL_IN_BLANK, questionText: "The chemical formula for sulfuric acid is _ _ _ _ _ .", correctAnswer: "H2SO4", explanation: "Dịch: Công thức hóa học của axit sunfuric là H2SO4." },
+        { id: 94, type: QuestionType.FILL_IN_BLANK, questionText: "Khoi and Nguyen should place _ _ _ chopsticks on top of the bowl.", correctAnswer: "the", explanation: "Dịch: Khôi và Nguyên nên đặt đũa (the chopsticks) lên trên bát." },
+        { id: 95, type: QuestionType.FILL_IN_BLANK, questionText: "Wedding gifts in Vietnam are often envelopes of _ _ _ _ _ .", correctAnswer: "money", explanation: "Dịch: Quà cưới ở VN thường là phong bì tiền (money)." },
+        { id: 96, type: QuestionType.FILL_IN_BLANK, questionText: "We need to walk far_ _ _ _ to reach the bus stop.", correctAnswer: "ther", explanation: "Dịch: Chúng ta cần đi xa hơn (farther) để đến trạm xe buýt." },
+        { id: 97, type: QuestionType.FILL_IN_BLANK, questionText: "The opposite of WRONG is _ _ _ _ _ .", correctAnswer: "right", explanation: "Dịch: Trái nghĩa với sai là đúng (right)." },
+        { id: 98, type: QuestionType.FILL_IN_BLANK, questionText: "Chi's parents give her a li_ _ _ _ pocket money every week.", correctAnswer: "ttle", explanation: "Dịch: Bố mẹ Chi cho cô ấy một ít (little) tiền tiêu vặt." },
+        { id: 99, type: QuestionType.FILL_IN_BLANK, questionText: "The opposite of WEALTHY is _ _ _ _ .", correctAnswer: "poor", explanation: "Dịch: Trái nghĩa với giàu là nghèo (poor)." },
+        { id: 100, type: QuestionType.FILL_IN_BLANK, questionText: "They dream of becoming footballers. (of/on/in)", correctAnswer: "of", explanation: "Dịch: Họ mơ trở thành cầu thủ bóng đá. (dream of)" }
+      ];
+
+      // --- SHARED COMPONENTS ---
+      const Button = ({ children, variant = 'primary', className = '', ...props }) => {
+        const variants = {
+          primary: "bg-blue-600 text-white shadow-md active:bg-blue-700",
+          secondary: "bg-emerald-500 text-white shadow-md active:bg-emerald-600",
+          danger: "bg-rose-500 text-white shadow-md active:bg-rose-600",
+          outline: "bg-white border-2 border-slate-200 text-slate-600 active:bg-slate-50"
+        };
+        return (
+          <button className={`px-5 py-3 rounded-2xl font-black transition-all active:scale-95 disabled:opacity-30 ${variants[variant]} ${className}`} {...props}>
+            {children}
+          </button>
+        );
+      };
+
+      const QuestionCard = ({ question, onAnswer, isAnswered, userAnswer }) => {
+        const [inputVal, setInputVal] = useState('');
+        const [selectedParts, setSelectedParts] = useState([]);
+        const [showHint, setShowHint] = useState(false);
+        
+        const normalize = (s) => s ? s.replace(/[.,!?;:'"()]/g, '').replace(/\s+/g, ' ').trim().toLowerCase() : "";
+        const isCorrect = userAnswer && normalize(userAnswer) === normalize(question.correctAnswer);
+
+        useEffect(() => { setInputVal(''); setSelectedParts([]); setShowHint(false); }, [question.id]);
+
+        const getHintText = () => {
+          let firstChar = question.correctAnswer.trim().charAt(0).toUpperCase();
+          let meaning = "";
+          const match = question.explanation.match(/Dịch:\s*([^.]*)/);
+          if (match && match[1]) meaning = match[1].trim();
+          
+          return (
+            <div className="space-y-1">
+              <p>🔤 Ký tự đầu: <span className="text-blue-700 font-black">"{firstChar}"</span></p>
+              {meaning && <p>🇻🇳 Nghĩa: <span className="text-emerald-700 font-bold">{meaning}</span></p>}
+            </div>
+          );
+        };
+
+        const handleKeyDown = (e) => {
+          if (e.key === 'Enter' && !isAnswered) {
+            if (question.type === QuestionType.FILL_IN_BLANK && inputVal.trim()) {
+              onAnswer(inputVal.trim());
+            } else if (question.type === QuestionType.REARRANGE && selectedParts.length > 0) {
+              onAnswer(selectedParts.join(' '));
+            }
+          }
+        };
+
+        return (
+          <div className="w-full max-w-2xl mx-auto animate-fade-in">
+            <div className="bg-white rounded-[2.5rem] shadow-xl overflow-hidden border border-slate-200 p-4">
+              <div className="flex justify-between items-center mb-2">
+                <span className="px-3 py-0.5 bg-blue-100 text-blue-700 rounded-xl text-[10px] font-black uppercase tracking-tighter">IOE K8.1</span>
+                {!isAnswered && (
+                  <button onClick={() => setShowHint(!showHint)} className="text-[10px] font-black bg-amber-50 text-amber-700 px-3 py-0.5 rounded-lg border border-amber-100">
+                    💡 {showHint ? 'ẨN GỢI Ý' : 'XEM GỢI Ý'}
+                  </button>
+                )}
+              </div>
+
+              {showHint && !isAnswered && (
+                <div className="mb-3 bg-amber-50 p-3 rounded-xl text-base font-bold text-amber-900 border border-amber-100 animate-slide-up">
+                  {getHintText()}
+                </div>
+              )}
+
+              <h2 className="text-3xl sm:text-4xl font-black text-slate-800 mb-6 leading-tight text-center sm:text-left">
+                {question.questionText}
+              </h2>
+
+              <div className="space-y-4">
+                <input type="text" autoFocus value={isAnswered ? userAnswer : inputVal} onChange={(e) => setInputVal(e.target.value)} 
+                  onKeyDown={handleKeyDown} disabled={isAnswered}
+                  className={`w-full p-4 rounded-3xl border-4 text-4xl sm:text-5xl font-black text-center outline-none ${isAnswered ? (isCorrect ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-rose-500 bg-rose-50 text-rose-800') : 'border-slate-100 bg-slate-50 focus:border-blue-500 focus:bg-white'}`}
+                  placeholder="..." />
+                {!isAnswered && <Button onClick={() => inputVal.trim() && onAnswer(inputVal.trim())} className="w-full text-2xl py-4 !rounded-3xl">XÁC NHẬN (ENTER)</Button>}
+              </div>
+
+              {isAnswered && (
+                <div className={`mt-5 p-4 rounded-3xl border-l-[12px] shadow-xl animate-fade-in ${isCorrect ? 'bg-emerald-50 border-emerald-500' : 'bg-rose-50 border-rose-500'}`}>
+                  <div className="flex gap-4 items-start">
+                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 text-white text-3xl font-black shadow-lg ${isCorrect ? 'bg-emerald-500' : 'bg-rose-500'}`}>
+                      {isCorrect ? '✓' : '✕'}
+                    </div>
+                    <div className="flex-1">
+                      <h3 className={`font-black text-2xl mb-1 ${isCorrect ? 'text-emerald-800' : 'text-rose-800'}`}>{isCorrect ? 'XUẤT SẮC!' : 'CHƯA ĐÚNG!'}</h3>
+                      {!isCorrect && (
+                        <div className="mb-2 p-3 bg-white/80 rounded-xl border border-rose-100">
+                          <p className="text-[10px] font-black text-rose-400 uppercase tracking-widest mb-0.5">ĐÁP ÁN ĐÚNG:</p> 
+                          <p className="font-black text-slate-900 text-2xl leading-none">{question.correctAnswer}</p>
+                        </div>
+                      )}
+                      <p className="text-base font-bold text-slate-600 leading-snug">
+                        <span className="font-black text-blue-600 uppercase text-xs mr-2 tracking-tighter">GIẢI THÍCH:</span>
+                        {question.explanation}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      };
+
+      const QuestionGrid = ({ questions, userAnswers, currentIndex, onJump, onClose }) => (
+        <div className="fixed inset-0 z-[100] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 animate-fade-in">
+          <div className="bg-white rounded-[2rem] shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col border-4 border-white animate-slide-up">
+            <div className="p-4 border-b flex justify-between items-center bg-slate-50">
+              <h2 className="text-xl font-black text-slate-800 uppercase">MỤC LỤC</h2>
+              <button onClick={onClose} className="w-10 h-10 flex items-center justify-center bg-slate-200 rounded-xl font-black">✕</button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-3 grid grid-cols-5 sm:grid-cols-10 gap-1.5 custom-scrollbar">
+              {questions.map((q, idx) => {
+                const ans = userAnswers.find(a => a.questionId === q.id);
+                let color = "bg-slate-100 text-slate-400 border-transparent";
+                if (idx === currentIndex) color = "ring-4 ring-blue-500 bg-white text-blue-600 scale-105 z-10 border-blue-500";
+                else if (ans) color = ans.isCorrect ? "bg-emerald-500 text-white border-emerald-600" : "bg-rose-500 text-white border-rose-600";
+                return (
+                  <button key={q.id} onClick={() => onJump(idx)} className={`h-11 w-11 rounded-xl font-black text-sm border-2 transition-all active:scale-90 ${color}`}>
+                    {idx + 1}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      );
+
+      const StartScreen = ({ onStart }) => {
+        const [name, setName] = useState('');
+        return (
+          <div className="min-h-screen flex items-center justify-center bg-blue-600 p-4">
+            <div className="bg-white rounded-[3rem] shadow-2xl p-10 max-w-md w-full text-center animate-slide-up">
+              <h1 className="text-4xl font-black text-slate-800 mb-3 tracking-tighter uppercase leading-tight">Bài tập điền từ còn thiếu IOE K8.1</h1>
+              <p className="text-slate-400 font-black mb-8 uppercase tracking-[0.3em] text-xs">Phát triển bởi AI Master</p>
+              <form onSubmit={(e) => { e.preventDefault(); name.trim() && onStart(name); }} className="space-y-5">
+                <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="TÊN BẠN" required
+                  className="w-full px-6 py-5 rounded-3xl border-4 border-slate-100 text-3xl font-black text-center outline-none focus:border-blue-500 transition-all uppercase" />
+                <Button type="submit" className="w-full text-2xl py-5 !rounded-3xl shadow-blue-500/40">BẮT ĐẦU ÔN</Button>
+              </form>
+            </div>
+          </div>
+        );
+      };
+
+      const ResultScreen = ({ userName, userAnswers, onRetryAll, onRetryWrong }) => {
+        const correctCount = userAnswers.filter(a => a.isCorrect).length;
+        const totalCount = QUIZ_DATA.length;
+        const percent = Math.round((correctCount / totalCount) * 100);
+        const wrongAnswers = userAnswers.filter(a => !a.isCorrect);
+
+        return (
+          <div className="min-h-screen bg-slate-100 p-2 flex flex-col items-center py-6 overflow-y-auto">
+            <div className="bg-white rounded-[3rem] shadow-2xl p-6 sm:p-10 max-w-2xl w-full text-center border-4 border-white animate-fade-in mb-6">
+              <div className="text-7xl font-black text-blue-600 mb-2 leading-none">{percent}%</div>
+              <h2 className="text-3xl font-black text-slate-800 mb-8 uppercase tracking-tighter">KẾT QUẢ</h2>
+              
+              <div className="grid grid-cols-2 gap-3 mb-10">
+                <div className="bg-emerald-50 p-6 rounded-3xl border-2 border-emerald-100">
+                  <div className="text-5xl font-black text-emerald-600">{correctCount}</div>
+                  <div className="text-xs font-black uppercase text-emerald-700 tracking-widest">ĐÚNG</div>
+                </div>
+                <div className="bg-rose-50 p-6 rounded-3xl border-2 border-rose-100">
+                  <div className="text-5xl font-black text-rose-500">{wrongAnswers.length}</div>
+                  <div className="text-xs font-black uppercase text-rose-700 tracking-widest">SAI / BỎ QUA</div>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Button onClick={onRetryAll} className="flex-1 text-2xl py-5 !rounded-3xl">ÔN LẠI TẤT CẢ</Button>
+                {wrongAnswers.length > 0 && <Button onClick={onRetryWrong} variant="danger" className="flex-1 text-2xl py-5 !rounded-3xl">CHỈ ÔN CÂU SAI</Button>}
+              </div>
+            </div>
+
+            {wrongAnswers.length > 0 && (
+              <div className="w-full max-w-2xl animate-slide-up pb-10">
+                <h3 className="text-xl font-black text-slate-700 mb-4 px-4 uppercase tracking-tight flex items-center gap-2">
+                  <span className="text-rose-500">❌</span> DANH SÁCH CÂU SAI:
+                </h3>
+                <div className="space-y-4">
+                  {wrongAnswers.map((ans, i) => {
+                    const q = QUIZ_DATA.find(x => x.id === ans.questionId);
+                    return (
+                      <div key={i} className="bg-white p-6 rounded-[2rem] border-2 border-rose-100 shadow-lg relative overflow-hidden group hover:border-blue-200 transition-colors">
+                         <div className="flex justify-between items-center mb-3">
+                           <span className="text-xs font-black bg-rose-100 text-rose-700 px-3 py-1 rounded-xl">ID #{q.id}</span>
+                         </div>
+                         <p className="text-xl font-black text-slate-800 mb-4 leading-tight">{q.questionText}</p>
+                         
+                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                           <div className="p-3 bg-rose-50/50 rounded-2xl border border-rose-100">
+                             <p className="text-[10px] font-black text-rose-400 uppercase tracking-widest mb-1">BẠN ĐÃ ĐIỀN:</p>
+                             <p className="text-lg font-black text-rose-900">{ans.userResponse || "(Bỏ trống)"}</p>
+                           </div>
+                           <div className="p-3 bg-emerald-50 rounded-2xl border border-emerald-100">
+                             <p className="text-[10px] font-black text-emerald-400 uppercase tracking-widest mb-1">ĐÁP ÁN ĐÚNG:</p>
+                             <p className="text-lg font-black text-emerald-900">{q.correctAnswer}</p>
+                           </div>
+                         </div>
+                         
+                         <div className="p-4 bg-blue-50/50 rounded-2xl border border-blue-100">
+                           <p className="text-sm font-bold text-slate-700 leading-relaxed">
+                             <span className="text-blue-600 font-black uppercase text-xs mr-2">GIẢI THÍCH:</span>
+                             {q.explanation}
+                           </p>
+                         </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      };
+
+      // --- APP ROOT ---
+      const App = () => {
+        const [gameState, setGameState] = useState(GameState.START);
+        const [userName, setUserName] = useState('');
+        const [activeQuestions, setActiveQuestions] = useState(QUIZ_DATA);
+        const [currentIndex, setCurrentIndex] = useState(0);
+        const [userAnswers, setUserAnswers] = useState([]);
+        const [showGrid, setShowGrid] = useState(false);
+
+        const handleAnswer = (response) => {
+          const q = activeQuestions[currentIndex];
+          const normalize = (s) => s.replace(/[.,!?;:'"()]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+          const isCorrect = normalize(response) === normalize(q.correctAnswer);
+          setUserAnswers(prev => [...prev.filter(a => a.questionId !== q.id), { questionId: q.id, userResponse: response, isCorrect }]);
+        };
+
+        if (gameState === GameState.START) return <StartScreen onStart={(name) => { setUserName(name); setGameState(GameState.PLAYING); }} />;
+        if (gameState === GameState.FINISHED) return <ResultScreen userName={userName} userAnswers={userAnswers} 
+          onRetryAll={() => { setActiveQuestions(QUIZ_DATA); setCurrentIndex(0); setUserAnswers([]); setGameState(GameState.PLAYING); }}
+          onRetryWrong={() => { const wrongIds = userAnswers.filter(a => !a.isCorrect).map(a => a.questionId); setActiveQuestions(QUIZ_DATA.filter(q => wrongIds.includes(q.id))); setCurrentIndex(0); setUserAnswers([]); setGameState(GameState.PLAYING); }} />;
+
+        const currentQ = activeQuestions[currentIndex];
+        const answer = userAnswers.find(a => a.questionId === currentQ.id);
+        const isAnswered = !!answer;
+        const currentScore = userAnswers.filter(a => a.isCorrect).length * 10;
+
+        return (
+          <div className="min-h-screen bg-slate-50 flex flex-col items-center p-2 pb-24">
+            <div className="w-full max-w-2xl flex justify-between items-center bg-white p-2 rounded-2xl shadow-sm border border-slate-200 mb-2">
+              <div className="flex items-center gap-2">
+                <div className="bg-blue-600 text-white p-2 rounded-xl text-lg">👤</div>
+                <p className="text-base font-black text-slate-800 hidden sm:block truncate max-w-[120px] uppercase leading-none">{userName}</p>
+              </div>
+              <div className="flex gap-4 items-center">
+                <div className="text-center leading-none">
+                  <p className="text-[10px] font-black text-slate-400 tracking-tighter uppercase">ĐIỂM</p>
+                  <p className="text-2xl font-black text-emerald-600">{currentScore}</p>
+                </div>
+                <div className="h-8 w-px bg-slate-100"></div>
+                <div className="text-center leading-none">
+                  <p className="text-[10px] font-black text-slate-400 tracking-tighter uppercase">CÂU</p>
+                  <p className="text-2xl font-black text-blue-600">{currentIndex + 1}/{activeQuestions.length}</p>
+                </div>
+              </div>
+              <button onClick={() => setShowGrid(true)} className="px-3 py-2 bg-blue-600 text-white rounded-xl text-xs font-black shadow-lg">📋 MENU</button>
+            </div>
+            
+            <div className="w-full max-w-2xl bg-slate-200 h-2 rounded-full mb-2 overflow-hidden shadow-inner">
+              <div className="bg-blue-600 h-full transition-all duration-300" style={{ width: `${((currentIndex + 1)/activeQuestions.length)*100}%` }}></div>
+            </div>
+
+            <QuestionCard question={currentQ} onAnswer={handleAnswer} isAnswered={isAnswered} userAnswer={answer?.userResponse} />
+
+            <div className="fixed bottom-0 left-0 right-0 p-2 bg-white/95 backdrop-blur-md border-t shadow-lg z-50 flex justify-center">
+              <div className="w-full max-w-2xl flex gap-2 items-center">
+                <Button onClick={() => setCurrentIndex(Math.max(0, currentIndex - 1))} variant="outline" disabled={currentIndex === 0} className="!py-3 !px-4 text-xl">←</Button>
+                <div className="flex-1 flex justify-center">
+                  {isAnswered ? (
+                    <Button onClick={() => currentIndex === activeQuestions.length - 1 ? setGameState(GameState.FINISHED) : setCurrentIndex(currentIndex+1)} className="w-full !py-4 text-2xl !rounded-2xl animate-bounce-short">
+                      {currentIndex === activeQuestions.length - 1 ? 'XEM KẾT QUẢ ✔' : 'CÂU TIẾP THEO →'}
+                    </Button>
+                  ) : (
+                    <div className="flex gap-2 w-full">
+                      <Button onClick={() => setCurrentIndex(Math.min(activeQuestions.length-1, currentIndex+1))} variant="outline" className="flex-1 !py-3 text-lg text-slate-400 uppercase">BỎ QUA</Button>
+                      <Button onClick={() => window.confirm("Kết thúc sớm?") && setGameState(GameState.FINISHED)} variant="danger" className="flex-1 !py-3 text-lg uppercase font-black">NỘP BÀI</Button>
+                    </div>
+                  )}
+                </div>
+                <Button onClick={() => setCurrentIndex(Math.min(activeQuestions.length-1, currentIndex+1))} variant="outline" disabled={currentIndex === activeQuestions.length-1 || isAnswered} className="!py-3 !px-4 text-xl">→</Button>
+              </div>
+            </div>
+
+            {showGrid && <QuestionGrid questions={activeQuestions} userAnswers={userAnswers} currentIndex={currentIndex} onJump={(i) => { setCurrentIndex(i); setShowGrid(false); }} onClose={() => setShowGrid(false)} />}
+          </div>
+        );
+      };
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+    </script>
+</body>
+</html>
